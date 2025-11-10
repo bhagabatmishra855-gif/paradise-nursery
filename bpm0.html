@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Paradise Nursery</title>
+<style>
+body {
+  font-family: Verdana, sans-serif;
+  background-color: #e7f3e7;
+  margin: 0;
+  padding: 0;
+}
+nav {
+  background-color: #238f23;
+  padding: 10px 0;
+  text-align: center;
+}
+nav a {
+  color: #fff;
+  font-weight: bold;
+  padding: 10px 20px;
+  text-decoration: none;
+}
+nav a:hover {
+  background-color: #196619;
+}
+.container {
+  max-width: 900px;
+  margin: 20px auto;
+  padding: 0 15px;
+}
+h1, h2 {
+  color: #2a5d2a;
+}
+button {
+  background-color: #3a8c3a;
+  border: none;
+  padding: 8px 12px;
+  color: white;
+  cursor: pointer;
+  border-radius: 4px;
+  margin-top: 8px;
+}
+button:hover {
+  background-color: #2a5d2a;
+}
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.card {
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 0 8px #a3d3a3;
+  width: 45%;
+  padding: 10px;
+  box-sizing: border-box;
+}
+.card img {
+  width: 100%;
+  height: 140px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+.card h3 {
+  margin: 10px 0 6px;
+}
+.card p {
+  margin: 6px 0;
+}
+.cart-item {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #b2d7b2;
+}
+.cart-item img {
+  width: 120px;
+  height: 100px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+.cart-details {
+  flex-grow: 1;
+}
+.qty-controls button {
+  margin: 0 6px 0 0;
+}
+.hidden {
+  display: none;
+}
+.footer-buttons {
+  margin-top: 15px;
+  text-align: right;
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" id="linkHome">Home</a>
+  <a href="#" id="linkShop">Shop</a>
+  <a href="#" id="linkCart">Cart (<span id="cartTotal">0</span>)</a>
+</nav>
+
+<div class="container">
+
+  <!-- Home Section -->
+  <section id="homeSection">
+    <h1>Paradise Nursery</h1>
+    <p>Welcome to your one-stop online plant store.</p>
+    <button id="startShop">Start Shopping</button>
+  </section>
+
+  <!-- Shop Section -->
+  <section id="shopSection" class="hidden">
+    <h1>Our Plants</h1>
+    <div>
+      <h2>Aromatic Plants</h2>
+      <div class="cards" id="aromaticPlants"></div>
+    </div>
+    <div>
+      <h2>Medicinal Plants</h2>
+      <div class="cards" id="medicinalPlants"></div>
+    </div>
+  </section>
+
+  <!-- Cart Section -->
+  <section id="cartSection" class="hidden">
+    <h1>Shopping Cart</h1>
+    <div id="cartContent"></div>
+    <div class="footer-buttons">
+      <button id="backToShop">Continue Shopping</button>
+      <button id="finalCheckout">Checkout</button>
+    </div>
+    <h3>Total Cost: $<span id="totalSum">0.00</span></h3>
+  </section>
+
+</div>
+
+<script>
+(function() {
+  const plantsData = [
+    {id: 101, name: "Lavender", desc: "Sweet scented purple flowers.", price: 14.99, img: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80", category: "aromatic"},
+    {id: 102, name: "Rosemary", desc: "Aromatic leaves for cooking.", price: 11.99, img: "https://images.unsplash.com/photo-1567775577813-7f9f7a8d9699?auto=format&fit=crop&w=400&q=80", category: "aromatic"},
+    {id: 103, name: "Aloe Vera", desc: "Healing succulent plant.", price: 18.50, img: "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=400&q=80", category: "medicinal"},
+    {id: 104, name: "Echinacea", desc: "Immune system support herb.", price: 17.75, img: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=400&q=80", category: "medicinal"}
+  ];
+
+  const cart = {};
+
+  const elems = {
+    homeSection: document.getElementById("homeSection"),
+    shopSection: document.getElementById("shopSection"),
+    cartSection: document.getElementById("cartSection"),
+    aromaticPlants: document.getElementById("aromaticPlants"),
+    medicinalPlants: document.getElementById("medicinalPlants"),
+    cartContent: document.getElementById("cartContent"),
+    cartTotal: document.getElementById("cartTotal"),
+    totalSum: document.getElementById("totalSum"),
+    startShopBtn: document.getElementById("startShop"),
+    backToShopBtn: document.getElementById("backToShop"),
+    finalCheckoutBtn: document.getElementById("finalCheckout"),
+    linkHome: document.getElementById("linkHome"),
+    linkShop: document.getElementById("linkShop"),
+    linkCart: document.getElementById("linkCart")
+  };
+
+  function showSection(sectionToShow) {
+    elems.homeSection.classList.add("hidden");
+    elems.shopSection.classList.add("hidden");
+    elems.cartSection.classList.add("hidden");
+    sectionToShow.classList.remove("hidden");
+  }
+
+  function fillPlants() {
+    elems.aromaticPlants.innerHTML = "";
+    elems.medicinalPlants.innerHTML = "";
+
+    plantsData.forEach(plant => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      card.innerHTML = `
+        <img src="${plant.img}" alt="${plant.name}"/>
+        <h3>${plant.name}</h3>
+        <p>${plant.desc}</p>
+        <p><strong>Price: $${plant.price.toFixed(2)}</strong></p>
+        <button data-id="${plant.id}">Add to Cart</button>
+      `;
+
+      card.querySelector("button").addEventListener("click", () => {
+        addPlantToCart(plant.id);
+      });
+
+      if (plant.category === "aromatic") {
+        elems.aromaticPlants.appendChild(card);
+      } else if (plant.category === "medicinal") {
+        elems.medicinalPlants.appendChild(card);
+      }
+    });
+  }
+
+  function addPlantToCart(id) {
+    if(cart[id]) {
+      cart[id].qty += 1;
+    } else {
+      const plantInfo = plantsData.find(p => p.id === id);
+      cart[id] = {...plantInfo, qty: 1};
+    }
+    refreshCartCount();
+  }
+
+  function refreshCartCount() {
+    let totalItems = 0;
+    for(const key in cart) {
+      totalItems += cart[key].qty;
+    }
+    elems.cartTotal.textContent = totalItems;
+  }
+
+  function renderCart() {
+    elems.cartContent.innerHTML = "";
+    let totalCost = 0;
+
+    if(Object.keys(cart).length === 0) {
+      elems.cartContent.innerHTML = "<p>Your cart is empty.</p>";
+      elems.totalSum.textContent = "0.00";
+      return;
+    }
+
+    Object.values(cart).forEach(item => {
+      const itemTotal = item.price * item.qty;
+      totalCost += itemTotal;
+
+      const div = document.createElement("div");
+      div.className = "cart-item";
+
+      div.innerHTML = `
+        <img src="${item.img}" alt="${item.name}" />
+        <div class="cart-details">
+          <h3>${item.name}</h3>
+          <p>Unit Price: $${item.price.toFixed(2)}</p>
+          <p>Quantity: ${item.qty}</p>
+          <p>Total: $${itemTotal.toFixed(2)}</p>
+          <div class="qty-controls">
+            <button data-action="dec" data-id="${item.id}">-</button>
+            <button data-action="inc" data-id="${item.id}">+</button>
+            <button data-action="remove" data-id="${item.id}">Remove</button>
+          </div>
+        </div>
+      `;
+
+      div.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          const action = e.target.getAttribute("data-action");
+          const id = Number(e.target.getAttribute("data-id"));
+
+          if(action === "inc") {
+            cart[id].qty += 1;
+          } else if(action === "dec") {
+            if(cart[id].qty > 1) {
+              cart[id].qty -= 1;
+            }
+          } else if(action === "remove") {
+            delete cart[id];
+          }
+
+          refreshCartCount();
+          renderCart();
+        });
+      });
+
+      elems.cartContent.appendChild(div);
+    });
+
+    elems.totalSum.textContent = totalCost.toFixed(2);
+  }
+
+  // Event listeners for navigation
+  elems.startShopBtn.onclick = () => {
+    showSection(elems.shopSection);
+  };
+  elems.backToShopBtn.onclick = () => {
+    showSection(elems.shopSection);
+  };
+  elems.finalCheckoutBtn.onclick = () => {
+    if(Object.keys(cart).length === 0) {
+      alert("Your cart is empty.");
+      return;
+    }
+    alert("Thanks for your purchase! Your order has been placed.");
+    for(let key in cart) delete cart[key];
+    refreshCartCount();
+    renderCart();
+    showSection(elems.homeSection);
+  };
+
+  elems.linkHome.onclick = (e) => {
+    e.preventDefault();
+    showSection(elems.homeSection);
+  };
+  elems.linkShop.onclick = (e) => {
+    e.preventDefault();
+    showSection(elems.shopSection);
+  };
+  elems.linkCart.onclick = (e) => {
+    e.preventDefault();
+    showSection(elems.cartSection);
+    renderCart();
+  };
+
+  // initialize app
+  fillPlants();
+  refreshCartCount();
+  showSection(elems.homeSection);
+})();
+</script>
+
+</body>
+</html>
